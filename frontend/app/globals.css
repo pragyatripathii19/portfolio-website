@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Global styles
+   --------------------------------------------------------------------------
+   1. Design tokens   – colours + fonts, exposed as Tailwind utilities
+   2. Base            – page background, typography, scrollbar, focus ring
+   3. Effects         – reusable animation / hover classes used by components
+   4. Accessibility   – reduced-motion overrides
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   Each --color-* becomes a Tailwind colour, e.g. `text-ink`, `bg-forest/25`,
+   `border-line`. Change a value here to re-theme the whole site.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #1a1a14;          /* headings, primary text, dark surfaces */
+  --color-body: #4a4a3a;         /* paragraph text */
+  --color-muted: #8a8a78;        /* secondary / meta text */
+  --color-faint: #c3c3b8;        /* separators inside text */
+  --color-forest: #3d5c35;       /* brand accent */
+  --color-forest-light: #4f7542; /* accent hover state */
+  --color-sage: #edf2eb;         /* soft accent background */
+  --color-sage-line: #c3d4bf;    /* soft accent border */
+  --color-line: #e2ddd4;         /* default card / divider border */
+  --color-cream: #f5f2eb;        /* page background */
+  --color-paper: #fafaf8;        /* alternate card background */
+}
+
+/* Font families come from next/font CSS variables set in app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base
+   Kept inside @layer base so Tailwind utilities (e.g. `text-white` on an h3)
+   can still override these defaults.
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Cream background with a faint 28px graph-paper grid. */
+  body {
+    background-color: var(--color-cream);
+    background-image: linear-gradient(rgba(26, 26, 20, 0.05) 1px, transparent 0),
+      linear-gradient(90deg, rgba(26, 26, 20, 0.05) 1px, transparent 0);
+    background-size: 28px 28px;
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    color: var(--color-ink);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  ::selection { background: rgba(61, 92, 53, 0.15); color: var(--color-ink); }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--color-cream); }
+  ::-webkit-scrollbar-thumb { background: var(--color-sage-line); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-forest); }
+  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: 4px; }
+
+  /* Anchor jumps (#experience etc.) stop below the fixed 68px navbar. */
+  section[id] { scroll-margin-top: 72px; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Effects
+   -------------------------------------------------------------------------- */
+
+/* Hide the native cursor only once <Cursor/> has mounted (mouse devices). */
+@media (pointer: fine) {
+  body.has-cursor, body.has-cursor *, body.has-cursor *::before, body.has-cursor *::after { cursor: none !important; }
+}
+
+/* Pulsing status dots. */
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(61, 92, 53, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(61, 92, 53, 0); }
+}
+@keyframes pulse-orange {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 96, 10, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(212, 96, 10, 0); }
+}
+.dot-green, .dot-orange { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot-green { background: var(--color-forest); animation: pulse-green 2s ease infinite; }
+.dot-orange { background: #d4600a; animation: pulse-orange 1.8s ease infinite; }
+
+/* Slow spin for the circular hero stamp. */
+@keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+.badge-rotate { animation: spin-slow 14s linear infinite; display: block; }
+
+/* Card hover: lift + shadow + four green corner dots (drawn via ::before). */
+.card-lift { position: relative; }
+.card-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: inherit;
+  opacity: var(--dot-op, 0);
+  transition: opacity 0.25s ease;
+  background-image:
+    radial-gradient(circle 2.5px at 10px 10px, var(--color-forest) 100%, transparent 0),
+    radial-gradient(circle 2.5px at calc(100% - 10px) 10px, var(--color-forest) 100%, transparent 0),
+    radial-gradient(circle 2.5px at 10px calc(100% - 10px), var(--color-forest) 100%, transparent 0),
+    radial-gradient(circle 2.5px at calc(100% - 10px) calc(100% - 10px), var(--color-forest) 100%, transparent 0);
+  background-repeat: no-repeat;
+}
+.card-lift {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+.card-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(26, 26, 20, 0.09); --dot-op: 1; }
+
+/* Springy scale on buttons. */
+.btn-scale { transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.btn-scale:hover { transform: scale(1.03); }
+.btn-scale:active { transform: scale(0.98); }
+
+/* Gentle float for the tilted hero photo frame. */
+@keyframes float {
+  0%, 100% { transform: rotate(2deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(-10px); }
+}
+.stamp-float { animation: float 5s ease-in-out infinite; transform-origin: center; }
+
+/* Thin reading-progress bar (width set inline by <ScrollProgress/>). */
+.scroll-progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--color-forest); z-index: 9999; transition: width 0.1s linear; }
+
+/* Infinite skills ticker: content is rendered twice and shifted by -50%. */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 30s linear infinite; display: flex; width: max-content; }
+.marquee-track:hover { animation-play-state: paused; }
+
+/* Navbar links: underline grows on hover / when the section is active. */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--color-forest);
+  border-radius: 1px;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link.active::after, .nav-link:hover::after { width: 100%; }
+.nav-link.active { color: var(--color-ink); font-weight: 600; }
+
+/* Fixed-width digits so count-up numbers don't jitter. */
+.counter-value { font-variant-numeric: tabular-nums; }
+
+/* Tag chips that tint green on hover. */
+.chip-animate {
+  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: default;
+}
+.chip-animate:hover { background-color: var(--color-sage); border-color: var(--color-forest); color: var(--color-forest) !important; transform: scale(1.06); }
+.chip-animate:active { transform: scale(0.97); }
+
+/* Bold segments produced by <Rich/> on light / dark backgrounds. */
+.rich strong { color: var(--color-ink); font-weight: 600; }
+.rich-dark strong { color: #fff; font-weight: 600; }
+
+/* Highlighter stroke from <Rich/> "==text==": sage band over the lower 60%. */
+.highlight {
+  background: linear-gradient(transparent 40%, color-mix(in srgb, var(--color-sage-line) 75%, transparent) 40%);
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Writing carousel: fade the row's right edge so cut-off cards read as "more". */
+.carousel-fade {
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   4. Accessibility – respect the OS "reduce motion" setting.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .stamp-float, .badge-rotate, .dot-green, .dot-orange { animation: none; }
+  html { scroll-behavior: auto; }
+}
