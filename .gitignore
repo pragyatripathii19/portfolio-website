@@ -1,0 +1,13 @@
+# Dependencies & build output (frontend has its own .gitignore too)
+node_modules/
+.next/
+out/
+
+# Environment / secrets
+.env*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
